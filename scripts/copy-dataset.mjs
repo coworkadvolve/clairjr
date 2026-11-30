@@ -124,6 +124,20 @@ async function main() {
     return v;
   };
 
+  // A document id already used in the target by a different type (e.g. an old "category"
+  // with the same id as a new "productCategory") cannot be replaced; give ours a new id.
+  const existing = new Map(
+    (await dst.fetch(`*[_id in $ids]{_id, _type}`, { ids: docs.map((d) => d._id) })).map((d) => [d._id, d._type]),
+  );
+  for (const d of docs) {
+    if (existing.has(d._id) && existing.get(d._id) !== d._type) {
+      const fresh = `${d._type}-${d._id.replace(/^[a-zA-Z]+-/, '')}`;
+      console.log(`  id ${d._id} is taken by a ${existing.get(d._id)} in "${TO}"; using ${fresh}`);
+      map.set(d._id, fresh);
+      d._id = fresh;
+    }
+  }
+
   if (DRY) {
     console.log('Dry run: nothing written.');
     return;
