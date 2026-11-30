@@ -271,13 +271,13 @@ export function HomePage({ initialProducts, testimonials, catalogues, blogPosts 
         </div>
 
         {products.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-neutral-200 animate-pulse h-96 rounded"></div>
+              <div key={i} className="bg-neutral-200 animate-pulse aspect-[3/4] rounded"></div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {products.map((product) => (
                     <ProductCard
                       key={product.id}
