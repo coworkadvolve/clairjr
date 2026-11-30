@@ -14,8 +14,8 @@ import type { Catalogue, Testimonial } from '@/lib/content-types';
 import type { BlogPost } from '@/lib/blog';
 import { BlogCard } from '@/components/BlogCard';
 
-// Featured Products section is hidden on the home page; set to true to show it again.
-const SHOW_FEATURED_PRODUCTS = false;
+// Featured Products section on the home page; set to false to hide it.
+const SHOW_FEATURED_PRODUCTS = true;
 
 export interface FeaturedProduct {
   id: string;
@@ -69,7 +69,7 @@ export function HomePage({ initialProducts, testimonials, catalogues, blogPosts 
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <Link href={routes.catalogue}>
+                <Link href={routes.products}>
                   <Button
                     variant="primary"
                     size="lg"
@@ -227,7 +227,7 @@ export function HomePage({ initialProducts, testimonials, catalogues, blogPosts 
             }
           ].map((industry, index) => (
             <Link 
-              href={routes.catalogue}
+              href={routes.products}
               key={index} 
               className="relative group overflow-hidden rounded-xl h-[400px] cursor-pointer block"
             >

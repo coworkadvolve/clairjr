@@ -25,7 +25,7 @@ export default async function SiteLayout({
       <JsonLd data={[organizationJsonLd(siteSettings), websiteJsonLd()]} />
       <Header siteSettings={siteSettings} productMenu={productMenu} />
       <main>{children}</main>
-      <Footer siteSettings={siteSettings} />
+      <Footer siteSettings={siteSettings} productMenu={productMenu} />
     </SiteSettingsProvider>
   );
 }

@@ -2,18 +2,37 @@ import Link from 'next/link';
 import { Mail, Phone, MapPin, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { footerQuickLinks, routes } from '@/lib/routes';
 import type { SiteSettings } from '@/lib/content-types';
+import type { Menu as ProductMenu } from '@/lib/catalog';
 
 interface FooterProps {
   siteSettings: SiteSettings;
+  productMenu?: ProductMenu | null;
 }
 
-export function Footer({ siteSettings }: FooterProps) {
+const GROUP_LINKS = [
+  { label: 'Indoor Lights', href: '/products/indoor' },
+  { label: 'Outdoor Lights', href: '/products/outdoor' },
+];
+
+export function Footer({ siteSettings, productMenu }: FooterProps) {
+  // Two group links, then the two largest categories of each group.
+  const productLinks = productMenu?.total
+    ? [
+        ...GROUP_LINKS,
+        ...productMenu.groups.flatMap((g) =>
+          [...g.categories]
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 2)
+            .map((c) => ({ label: c.title, href: `/products/${g.group}/${c.slug}` })),
+        ),
+      ]
+    : [{ label: 'All Products', href: routes.products }];
   const { address } = siteSettings;
 
   return (
     <footer className="bg-neutral-900 text-neutral-300">
       <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
           <div>
             <img
               src="/logo/clair-white-png.png"
@@ -79,6 +98,19 @@ export function Footer({ siteSettings }: FooterProps) {
                 <Youtube size={20} />
               </a>
             </div>
+          </div>
+
+          <div>
+            <h3 className="text-white font-semibold text-lg mb-6">Products</h3>
+            <ul className="space-y-3 text-sm">
+              {productLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-white hover:text-brand-orange transition-colors">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>

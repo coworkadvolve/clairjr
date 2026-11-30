@@ -27,11 +27,11 @@ export function pathnameToNavKey(pathname: string): string {
 }
 
 /**
- * Show "Products" in the header (desktop and mobile). Off on the live site until the
- * client approves the new Products section; the product pages still work by direct link.
- * While this is false the product pages are also kept out of the sitemap and marked noindex.
+ * Show "Products" in the header (desktop and mobile). Set to false to hide it again;
+ * the product pages still work by direct link. While false, the product pages are also
+ * kept out of the sitemap and marked noindex.
  */
-export const SHOW_PRODUCTS_IN_HEADER = false;
+export const SHOW_PRODUCTS_IN_HEADER = true;
 
 export const navItems = [
   { label: 'Home', href: routes.home, value: 'home' },
@@ -48,6 +48,7 @@ export const headerNavItems = navItems.filter((item) => SHOW_PRODUCTS_IN_HEADER 
 
 export const footerQuickLinks = [
   { label: 'Home', href: routes.home },
+  { label: 'Products', href: routes.products },
   { label: 'Catalogue', href: routes.catalogue },
   { label: 'About', href: routes.about },
   { label: 'Services', href: routes.services },
