@@ -73,9 +73,9 @@ export function HomePage({ initialProducts, testimonials, catalogues, blogPosts 
                   <Button
                     variant="primary"
                     size="lg"
-                    className="group"
+                    className="group !bg-brand-orange hover:!bg-brand-orange-dark"
                   >
-                    Explore Solutions
+                    Explore Products
                     <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
                   </Button>
                 </Link>
