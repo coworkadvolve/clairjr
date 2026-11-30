@@ -1,17 +1,19 @@
 /**
- * Copies the published content of one Sanity dataset into another (for example production ->
- * staging), re-uploading every image and file it references. The Free plan has no
- * server-side dataset copy, so this does it document by document.
+ * Copies published content from one Sanity dataset to another, re-uploading every image
+ * and file it references (the Free plan has no server-side dataset copy).
  *
- * Skips the old product setup (types "product" and "category"); the Products import
- * fills those separately.
+ * Two uses:
+ *   1. Site content into a test dataset (default types: everything except products):
+ *        node copy-dataset.mjs --from=production --to=staging
+ *   2. The Products catalogue into the live dataset:
+ *        node copy-dataset.mjs --from=staging --to=production --types=productCategory,product --allow-production
  *
  * Usage:
  *   npm i @sanity/client@6
- *   SANITY_PROJECT_ID=zo3u8ikx SANITY_TOKEN=<editor token> \
- *     node copy-dataset.mjs --from=production --to=staging [--dry-run]
+ *   SANITY_PROJECT_ID=zo3u8ikx SANITY_TOKEN=<editor token> node copy-dataset.mjs --from=.. --to=.. [--types=a,b]
+ *     [--dry-run] [--concurrency=6] [--allow-production]
  *
- * Never writes to "production".
+ * Safe to re-run: documents keep their ids (createOrReplace) and Sanity de-duplicates files.
  */
 import { createClient } from '@sanity/client';
 
@@ -24,8 +26,15 @@ const args = Object.fromEntries(
 const FROM = args.from || 'production';
 const TO = args.to;
 const DRY = !!args['dry-run'];
-if (!TO || TO === 'production' || TO === FROM) {
-  console.error('Pass --to=<target dataset>. The target cannot be production or the source.');
+const TYPES = typeof args.types === 'string' ? args.types.split(',').map((t) => t.trim()).filter(Boolean) : null;
+const CONCURRENCY = Number(args.concurrency || 6);
+
+if (!TO || TO === FROM) {
+  console.error('Pass --to=<target dataset> (different from --from).');
+  process.exit(1);
+}
+if (TO === 'production' && !args['allow-production']) {
+  console.error('Refusing to write to production without --allow-production.');
   process.exit(1);
 }
 
@@ -35,13 +44,23 @@ const dst = createClient({ ...base, dataset: TO });
 
 const SKIP_TYPES = ['product', 'category', 'productCategory', 'sanity.imageAsset', 'sanity.fileAsset'];
 
-async function main() {
-  const docs = await src.fetch(`*[!(_id in path("drafts.**")) && !(_id in path("_.**")) && !(_type in $skip)]`, {
-    skip: SKIP_TYPES,
-  });
-  console.log(`${docs.length} documents in "${FROM}"`);
+async function withRetry(fn, tries = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * i));
+    }
+  }
+}
 
-  // Collect asset references anywhere in the documents.
+async function main() {
+  const docs = TYPES
+    ? await src.fetch(`*[!(_id in path("drafts.**")) && _type in $types]`, { types: TYPES })
+    : await src.fetch(`*[!(_id in path("drafts.**")) && !(_id in path("_.**")) && !(_type in $skip)]`, { skip: SKIP_TYPES });
+  console.log(`${docs.length} documents in "${FROM}"${TYPES ? ` (${TYPES.join(', ')})` : ''}`);
+
   const refs = new Set();
   const walk = (v) => {
     if (Array.isArray(v)) return v.forEach(walk);
@@ -53,29 +72,46 @@ async function main() {
   docs.forEach(walk);
   console.log(`${refs.size} images and files to copy`);
 
+  // Asset details in one query.
+  const assets = new Map(
+    (await src.fetch(`*[_id in $ids]{_id, _type, url, originalFilename}`, { ids: [...refs] })).map((a) => [a._id, a]),
+  );
+
   const map = new Map();
-  let i = 0;
-  for (const id of refs) {
-    i++;
-    const a = await src.fetch(`*[_id == $id][0]{url, originalFilename, _type}`, { id });
-    if (!a?.url) {
-      console.warn(`  asset not found: ${id}`);
-      continue;
+  const queue = [...refs];
+  let done = 0;
+  const worker = async () => {
+    while (queue.length) {
+      const id = queue.shift();
+      const a = assets.get(id);
+      if (!a?.url) {
+        console.warn(`  asset not found: ${id}`);
+        continue;
+      }
+      if (DRY) {
+        map.set(id, id);
+        continue;
+      }
+      try {
+        const buf = await withRetry(async () => {
+          const res = await fetch(a.url);
+          if (!res.ok) throw new Error(`download ${res.status}`);
+          return Buffer.from(await res.arrayBuffer());
+        });
+        const kind = a._type === 'sanity.imageAsset' ? 'image' : 'file';
+        const up = await withRetry(() => dst.assets.upload(kind, buf, { filename: a.originalFilename || id }));
+        map.set(id, up._id);
+      } catch (e) {
+        console.warn(`  FAILED ${id}: ${e.message}`);
+      }
+      if (++done % 100 === 0) console.log(`  ${done}/${refs.size} assets`);
     }
-    if (DRY) {
-      map.set(id, id);
-      continue;
-    }
-    const res = await fetch(a.url);
-    if (!res.ok) {
-      console.warn(`  download failed ${res.status}: ${a.url}`);
-      continue;
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    const kind = a._type === 'sanity.imageAsset' ? 'image' : 'file';
-    const up = await dst.assets.upload(kind, buf, { filename: a.originalFilename || id });
-    map.set(id, up._id);
-    if (i % 10 === 0) console.log(`  ${i}/${refs.size} assets`);
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  const missing = [...refs].filter((r) => !map.has(r));
+  if (missing.length) {
+    console.error(`${missing.length} assets could not be copied; no documents written. Re-run to retry.`);
+    process.exit(1);
   }
 
   const remap = (v) => {
@@ -92,13 +128,15 @@ async function main() {
     console.log('Dry run: nothing written.');
     return;
   }
-  for (let j = 0; j < docs.length; j += 50) {
+  // Categories first so product references resolve; then products in batches.
+  const ordered = [...docs].sort((a, b) => (a._type === 'productCategory' ? -1 : 0) - (b._type === 'productCategory' ? -1 : 0));
+  for (let j = 0; j < ordered.length; j += 50) {
     const tx = dst.transaction();
-    docs.slice(j, j + 50).forEach((d) => {
+    ordered.slice(j, j + 50).forEach((d) => {
       const { _rev, _updatedAt, _createdAt, ...rest } = d; // eslint-disable-line @typescript-eslint/no-unused-vars
       tx.createOrReplace(remap(rest));
     });
-    await tx.commit();
+    await withRetry(() => tx.commit());
   }
   console.log(`Copied ${docs.length} documents and ${map.size} assets to "${TO}".`);
 }
