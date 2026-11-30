@@ -88,20 +88,20 @@ export function Header({ siteSettings, productMenu }: HeaderProps) {
 
         <div className="relative">
           <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl">
-            <div className="flex items-center justify-between h-20">
+            <div className="flex items-center justify-between gap-4 xl:gap-6 h-20">
               <Link
                 href={routes.home}
                 onClick={handleNavClick}
-                className="flex items-center gap-3 group"
+                className="flex items-center gap-3 group shrink-0"
               >
                 <img
                   src="/logo/clair-white-png.png"
                   alt="Clair Lighting Solutions"
-                  className="h-12 w-auto"
+                  className="h-10 xl:h-12 w-auto"
                 />
               </Link>
 
-              <nav className="hidden lg:flex items-center gap-8 self-stretch">
+              <nav className="hidden lg:flex items-center gap-4 xl:gap-6 2xl:gap-8 self-stretch text-sm xl:text-base whitespace-nowrap">
                 {navItems.map((item) =>
                   item.value === 'products' && hasMega ? (
                     <div
@@ -110,21 +110,32 @@ export function Header({ siteSettings, productMenu }: HeaderProps) {
                       onMouseEnter={openMega}
                       onMouseLeave={closeMegaSoon}
                     >
-                      <button
-                        type="button"
-                        aria-expanded={megaOpen}
-                        aria-controls="products-mega"
-                        onClick={() => setMegaOpen((o) => !o)}
-                        className={`font-medium transition-colors relative py-2 uppercase flex items-center gap-1 ${
+                      <div
+                        className={`relative py-2 flex items-center gap-1 ${
                           currentPage === item.value || megaOpen ? 'text-white' : 'text-white/90 hover:text-white'
                         }`}
                       >
-                        {item.label}
-                        <ChevronDown size={16} className={`transition-transform ${megaOpen ? 'rotate-180' : ''}`} />
+                        <Link
+                          href={item.href}
+                          onClick={handleNavClick}
+                          className="font-medium uppercase transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label="Show product categories"
+                          aria-expanded={megaOpen}
+                          aria-controls="products-mega"
+                          onClick={() => setMegaOpen((o) => !o)}
+                          className="p-0.5 -mr-0.5"
+                        >
+                          <ChevronDown size={16} className={`transition-transform ${megaOpen ? 'rotate-180' : ''}`} />
+                        </button>
                         {(currentPage === item.value || megaOpen) && (
                           <span className="absolute bottom-0 left-0 w-full h-0.5 bg-white" />
                         )}
-                      </button>
+                      </div>
                     </div>
                   ) : (
                     <Link
@@ -146,9 +157,9 @@ export function Header({ siteSettings, productMenu }: HeaderProps) {
                 )}
               </nav>
 
-              <div className="hidden lg:flex items-center gap-4">
+              <div className="hidden lg:flex items-center gap-4 shrink-0">
                 <Link href={routes.contact} onClick={handleNavClick}>
-                  <Button variant="primary" size="md">
+                  <Button variant="primary" size="md" className="whitespace-nowrap !px-4 !py-2.5 !text-sm xl:!px-6 xl:!py-3 xl:!text-base">
                     Get a Quote
                   </Button>
                 </Link>
