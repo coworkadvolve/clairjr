@@ -36,7 +36,7 @@ export function ContactPage() {
         message: formData.message
       };
 
-      const result = await dataService.submitContact(submission, siteSettings.formRecipientEmail);
+      const result = await dataService.submitContact(submission, siteSettings.formRecipientEmail, siteSettings.formCcEmails);
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to submit form');

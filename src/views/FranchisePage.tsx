@@ -40,7 +40,7 @@ export function FranchisePage() {
         message: formData.message
       };
 
-      const result = await dataService.submitFranchise(submission, siteSettings.formRecipientEmail);
+      const result = await dataService.submitFranchise(submission, siteSettings.formRecipientEmail, siteSettings.formCcEmails);
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to submit form');

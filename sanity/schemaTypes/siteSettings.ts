@@ -65,6 +65,22 @@ export const siteSettings = defineType({
       validation: (Rule) => Rule.required().email(),
     }),
     defineField({
+      name: 'formCcEmails',
+      title: 'Form submission CC emails',
+      type: 'string',
+      description:
+        'Also receive a copy of every contact, franchise and quote form. Separate several addresses with commas. Leave empty for none.',
+      validation: (Rule) =>
+        Rule.custom((value?: string) => {
+          if (!value || !value.trim()) return true;
+          const bad = value
+            .split(',')
+            .map((e) => e.trim())
+            .filter((e) => e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+          return bad.length ? `Not a valid email: ${bad.join(', ')}` : true;
+        }),
+    }),
+    defineField({
       name: 'address',
       title: 'Head office address',
       type: 'object',

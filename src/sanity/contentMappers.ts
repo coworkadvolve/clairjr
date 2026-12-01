@@ -9,6 +9,7 @@ type SanitySiteSettingsRow = {
   secondaryEmail?: string | null;
   phones?: Array<{ label?: string; number?: string; tel?: string }>;
   formRecipientEmail?: string;
+  formCcEmails?: string | null;
   address?: {
     line1?: string;
     line2?: string | null;
@@ -133,6 +134,8 @@ export function mapSiteSettingsRow(row: SanitySiteSettingsRow | null): SiteSetti
               tel: phone.tel!,
             }))
         : defaultSiteSettings.phones,
+    // Unset in Sanity -> use the default; an empty string means no CC.
+    formCcEmails: row.formCcEmails ?? defaultSiteSettings.formCcEmails,
     formRecipientEmail: row.formRecipientEmail || defaultSiteSettings.formRecipientEmail,
     address: {
       line1: row.address?.line1 || defaultSiteSettings.address.line1,

@@ -1,6 +1,7 @@
 import categoriesData from '../data/categories.json';
 import productsData from '../data/products.json';
 import { isSanityProductsEnabled } from '../sanity/env';
+import { appendFormCc } from './formsubmit';
 import {
   getCategoriesFromSanity,
   getFeaturedProductsFromSanity,
@@ -152,6 +153,7 @@ export const dataService = {
   async submitContact(
     submission: ContactSubmission,
     recipientEmail = 'crm@clair.online',
+    ccEmails?: string | null,
   ): Promise<{ success: boolean; error?: string }> {
     try {
       const formData = new FormData();
@@ -164,6 +166,7 @@ export const dataService = {
       formData.append('_subject', `Contact Form Submission - ${submission.inquiry_type}`);
       formData.append('_template', 'box');
       formData.append('_captcha', 'false');
+      appendFormCc(formData, ccEmails, recipientEmail);
       formData.append('_autoresponse', `Thank you for contacting Clair Lighting Solutions. We have received your ${submission.inquiry_type} inquiry and will get back to you shortly.`);
 
       const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`, {
@@ -186,6 +189,7 @@ export const dataService = {
   async submitFranchise(
     submission: FranchiseSubmission,
     recipientEmail = 'crm@clair.online',
+    ccEmails?: string | null,
   ): Promise<{ success: boolean; error?: string }> {
     try {
       const formData = new FormData();
@@ -199,6 +203,7 @@ export const dataService = {
       formData.append('_subject', 'Franchise Application - Clair Lighting Solutions');
       formData.append('_template', 'box');
       formData.append('_captcha', 'false');
+      appendFormCc(formData, ccEmails, recipientEmail);
       formData.append('_autoresponse', 'Thank you for your interest in becoming a Clair Lighting Solutions franchise partner. We have received your application and will review it shortly. Our team will contact you soon.');
 
       const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`, {

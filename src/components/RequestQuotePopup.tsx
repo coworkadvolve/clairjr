@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Mail, Phone, User, Building2, MessageSquare } from 'lucide-react';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { appendFormCc } from '@/lib/formsubmit';
 
 interface RequestQuotePopupProps {
   isOpen: boolean;
@@ -68,6 +69,7 @@ export function RequestQuotePopup({ isOpen, onClose, productName }: RequestQuote
       formDataToSubmit.append('_subject', `Quote Request${formData.product ? ` - ${formData.product}` : ''}`);
       formDataToSubmit.append('_template', 'box');
       formDataToSubmit.append('_captcha', 'false');
+      appendFormCc(formDataToSubmit, siteSettings.formCcEmails, siteSettings.formRecipientEmail);
       formDataToSubmit.append('_autoresponse', 'Thank you for your quote request. We have received your inquiry and our sales team will contact you shortly with pricing and availability information.');
 
       const response = await fetch(

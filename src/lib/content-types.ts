@@ -19,6 +19,8 @@ export interface SiteSettings {
   secondaryEmail?: string | null;
   phones: SiteSettingsPhone[];
   formRecipientEmail: string;
+  /** Comma-separated addresses that get a copy of every form submission. */
+  formCcEmails?: string | null;
   address: SiteSettingsAddress;
   businessHours: string[];
   locations: string[];
@@ -135,6 +137,7 @@ export const defaultSiteSettings: SiteSettings = {
     { label: 'Mobile', number: '+91-9315401501', tel: '+919315401501' },
   ],
   formRecipientEmail: 'crm@clair.online',
+  formCcEmails: 'info@clair.online',
   address: {
     line1: 'Plot No. 58, sector 155',
     line2: null,

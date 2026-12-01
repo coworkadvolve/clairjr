@@ -61,6 +61,7 @@ export const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSetti
   secondaryEmail,
   phones,
   formRecipientEmail,
+  formCcEmails,
   address,
   businessHours,
   locations

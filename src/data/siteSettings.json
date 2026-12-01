@@ -16,6 +16,7 @@
     }
   ],
   "formRecipientEmail": "crm@clair.online",
+  "formCcEmails": "info@clair.online",
   "address": {
     "line1": "Plot No. 58, sector 155",
     "line2": null,
