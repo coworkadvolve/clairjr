@@ -130,7 +130,7 @@ export const defaultAboutPage: AboutPageContent = {
 export const defaultSiteSettings: SiteSettings = {
   companyName: 'Clair Electronics Limited',
   headerTagline: 'Since 2006 | Trusted Lighting Solutions',
-  primaryEmail: 'info@clairjg.in',
+  primaryEmail: 'info@clair.online',
   secondaryEmail: null,
   phones: [
     { label: 'Main', number: '+91-11-49843647-9', tel: '+911149843647' },

@@ -13,7 +13,7 @@ export const siteConfig = {
   description: defaultDescription,
   url: siteUrl,
   ogImage: `${siteUrl}/logo/clair-white-png.png`,
-  email: 'info@clairjg.in',
+  email: 'info@clair.online',
   phone: '+91-11-49843647-9',
   address: {
     streetAddress: 'Plot No. 58, sector 155',
