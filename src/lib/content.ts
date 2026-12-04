@@ -33,6 +33,14 @@ async function withSanityFallback<T>(
   }
 }
 
+/**
+ * Turns a link to one of this site's own hosts (including qa.clairjg.com) into a site-relative path,
+ * so a QA or www URL pasted into Sanity never makes production load files from another server.
+ */
+export function ownSitePath(url: string): string {
+  return url.replace(/^https?:\/\/(?:qa\.|www\.)?clairjg\.com(?=\/)/i, '');
+}
+
 export const contentService = {
   async getSiteSettings(): Promise<SiteSettings> {
     return withSanityFallback(
@@ -42,10 +50,11 @@ export const contentService = {
   },
 
   async getAboutPage(): Promise<AboutPageContent> {
-    return withSanityFallback(
+    const page = await withSanityFallback(
       getAboutPageFromSanity,
       () => aboutPageData as AboutPageContent,
     );
+    return page.storyImage ? { ...page, storyImage: ownSitePath(page.storyImage) } : page;
   },
 
   async getTestimonials(): Promise<Testimonial[]> {
