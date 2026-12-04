@@ -18,9 +18,21 @@ export const siteConfig = {
   address: {
     streetAddress: 'Plot No. 58, sector 155',
     addressLocality: 'Noida',
+    addressRegion: 'Uttar Pradesh',
     postalCode: '201310',
     addressCountry: 'IN',
   },
+  /** Plain description used in structured data and llms.txt (taken from the About page). */
+  organizationDescription:
+    'Clair Electronics Limited (Clair Lighting) builds reliable, energy-efficient lighting and electrical solutions for homes, businesses, industries, institutions and infrastructure projects, covering LED lighting, solar solutions and Tortek by Clair wires and cables.',
+  /** Official social profiles, linked in the footer; used as sameAs in structured data. */
+  socialProfiles: [
+    'https://www.facebook.com/clair.electronics/',
+    'https://www.instagram.com/clair.electronics/',
+    'https://www.linkedin.com/company/clairelectronics',
+    'https://in.pinterest.com/marketingclairelec/',
+    'https://www.youtube.com/@clair.officialindia',
+  ],
 };
 
 export const defaultMetadata: Metadata = {

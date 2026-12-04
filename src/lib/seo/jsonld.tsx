@@ -3,26 +3,82 @@ import type { SiteSettings } from '@/lib/content-types';
 import type { Category, Product } from '@/lib/data';
 import type { BlogPost } from '@/lib/blog';
 
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** "9:00 AM" -> "09:00" */
+function to24h(time: string) {
+  const m = time.trim().match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+  if (!m) return null;
+  let h = Number(m[1]) % 12;
+  if (m[3].toUpperCase() === 'PM') h += 12;
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+}
+
+/**
+ * Turns Site Settings lines such as "Monday - Friday: 9:00 AM - 6:00 PM IST" into
+ * schema.org OpeningHoursSpecification. Lines it cannot read (e.g. "Sunday: Closed") are skipped.
+ */
+export function openingHoursJsonLd(lines: string[] = []) {
+  return lines.flatMap((line) => {
+    const m = line.match(/^(\w+)(?:\s*[-–]\s*(\w+))?\s*:\s*(\d{1,2}:\d{2}\s*[AP]M)\s*[-–]\s*(\d{1,2}:\d{2}\s*[AP]M)/i);
+    if (!m) return [];
+    const from = DAY_NAMES.findIndex((d) => d.toLowerCase() === m[1].toLowerCase());
+    const to = m[2] ? DAY_NAMES.findIndex((d) => d.toLowerCase() === m[2].toLowerCase()) : from;
+    const opens = to24h(m[3]);
+    const closes = to24h(m[4]);
+    if (from < 0 || to < from || !opens || !closes) return [];
+    return [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: DAY_NAMES.slice(from, to + 1).map((d) => `https://schema.org/${d}`),
+        opens,
+        closes,
+      },
+    ];
+  });
+}
+
+function postalAddress(settings?: SiteSettings) {
+  const city = (settings?.address.city ?? siteConfig.address.addressLocality).replace(/\s*-\s*\d+$/, '');
+  const country = settings?.address.country ?? siteConfig.address.addressCountry;
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: settings?.address.line1 ?? siteConfig.address.streetAddress,
+    addressLocality: city,
+    addressRegion: siteConfig.address.addressRegion,
+    postalCode: settings?.address.postalCode ?? siteConfig.address.postalCode,
+    addressCountry: /^india$/i.test(country) ? 'IN' : country,
+  };
+}
+
+const organizationId = `${siteConfig.url}/#organization`;
+
 export function organizationJsonLd(settings?: SiteSettings) {
-  const primaryPhone = settings?.phones[0]?.number ?? siteConfig.phone;
+  const phones = settings?.phones.map((p) => p.number) ?? [siteConfig.phone];
+  const email = settings?.primaryEmail ?? siteConfig.email;
 
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': organizationId,
     name: settings?.companyName ?? siteConfig.name,
+    alternateName: [siteConfig.shortName, 'Clair'],
+    description: siteConfig.organizationDescription,
     url: siteConfig.url,
     logo: siteConfig.ogImage,
-    email: settings?.primaryEmail ?? siteConfig.email,
-    telephone: primaryPhone,
+    email,
+    telephone: phones[0],
     foundingDate: '2006',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: settings?.address.line1 ?? siteConfig.address.streetAddress,
-      addressLocality: settings?.address.city ?? siteConfig.address.addressLocality,
-      postalCode: settings?.address.postalCode ?? siteConfig.address.postalCode,
-      addressCountry: settings?.address.country ?? siteConfig.address.addressCountry,
-    },
-    sameAs: [],
+    address: postalAddress(settings),
+    contactPoint: phones.map((telephone) => ({
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      telephone,
+      email,
+      areaServed: 'IN',
+    })),
+    ...(settings?.locations?.length ? { areaServed: settings.locations } : {}),
+    sameAs: siteConfig.socialProfiles,
   };
 }
 
@@ -44,24 +100,37 @@ export function websiteJsonLd() {
 }
 
 export function localBusinessJsonLd(settings?: SiteSettings) {
-  const primaryPhone = settings?.phones[0]?.number ?? siteConfig.phone;
+  const phones = settings?.phones.map((p) => p.number) ?? [siteConfig.phone];
+  const hours = openingHoursJsonLd(settings?.businessHours);
 
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
+    '@id': `${siteConfig.url}/#localbusiness`,
     name: settings?.companyName ?? siteConfig.name,
+    description: siteConfig.organizationDescription,
     image: siteConfig.ogImage,
     url: siteConfig.url,
-    telephone: primaryPhone,
+    telephone: phones[0],
     email: settings?.primaryEmail ?? siteConfig.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: settings?.address.line1 ?? siteConfig.address.streetAddress,
-      addressLocality: settings?.address.city ?? siteConfig.address.addressLocality,
-      postalCode: settings?.address.postalCode ?? siteConfig.address.postalCode,
-      addressCountry: settings?.address.country ?? siteConfig.address.addressCountry,
-    },
+    address: postalAddress(settings),
+    ...(hours.length ? { openingHoursSpecification: hours } : {}),
+    parentOrganization: { '@id': organizationId },
+    sameAs: siteConfig.socialProfiles,
     priceRange: '$$',
+  };
+}
+
+export function faqPageJsonLd(faqs: { question: string; answer: string }[], path: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    url: `${siteConfig.url}${path}`,
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
   };
 }
 

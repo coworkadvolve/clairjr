@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CheckCircle2, TrendingUp, Download, Quote, Star } from 'lucide-react';
@@ -32,9 +32,11 @@ interface HomePageProps {
   testimonials: Testimonial[];
   catalogues: Catalogue[];
   blogPosts: BlogPost[];
+  /** Server-rendered FAQ section, shown just above the closing call to action. */
+  faqSection?: ReactNode;
 }
 
-export function HomePage({ initialProducts, testimonials, catalogues, blogPosts }: HomePageProps) {
+export function HomePage({ initialProducts, testimonials, catalogues, blogPosts, faqSection }: HomePageProps) {
   const router = useRouter();
   const [quotePopupOpen, setQuotePopupOpen] = useState(false);
   const [cataloguePopupOpen, setCataloguePopupOpen] = useState(false);
@@ -485,6 +487,8 @@ export function HomePage({ initialProducts, testimonials, catalogues, blogPosts 
           ))}
         </div>
       </Section>
+
+      {faqSection}
 
       <Section background="dark" className="!pb-8 md:!pb-12">
         <div className="text-center max-w-4xl mx-auto">
