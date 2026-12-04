@@ -7,6 +7,9 @@ import blogService from '@/lib/blog';
 
 export const dynamic = 'force-static';
 
+// lastModified is set only where a real date is known (blog posts). Stamping every page with the
+// build time tells search engines everything changed on each deploy, so they learn to ignore it.
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ categories, products }, blogPosts] = await Promise.all([getCatalog(), blogService.getAllPosts()]);
 
@@ -26,7 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((path) => SHOW_PRODUCTS_IN_HEADER || path !== '/products')
     .map((path) => ({
     url: `${siteConfig.url}${path}`,
-    lastModified: new Date(),
     changeFrequency: path === '' ? 'weekly' : 'monthly',
     priority: path === '' ? 1 : 0.8,
   }));
@@ -35,20 +37,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productRoutes: MetadataRoute.Sitemap = !SHOW_PRODUCTS_IN_HEADER ? [] : [
     ...['/products/indoor', '/products/outdoor'].map((path) => ({
       url: `${siteConfig.url}${path}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
+        changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
     ...categories.map((c) => ({
       url: `${siteConfig.url}${categoryPath(c)}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
+        changeFrequency: 'weekly' as const,
       priority: 0.75,
     })),
     ...products.map((p) => ({
       url: `${siteConfig.url}${productPath(p)}`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
+        changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),
   ];
