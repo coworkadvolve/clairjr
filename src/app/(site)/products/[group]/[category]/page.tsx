@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Band } from '@/components/products/Band';
@@ -26,8 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
   const c = data.category;
   return {
-    title: `${c.title} | ${groupLabel(c.group)}`,
-    description: `${c.description} ${c.count} products with specifications, photometric files and datasheets.`.trim(),
+    title: `${c.title} | ${c.group === 'wires-and-cables' ? 'Tortek Wires & Cables' : groupLabel(c.group)}`,
+    description: (c.group === 'general-lighting'
+      ? `${c.description} ${c.count} products with item codes, specifications and catalogue pages.`
+      : c.group === 'wires-and-cables'
+        ? `${c.description} ${c.count} products with construction, specifications, size tables and datasheets.`
+        : `${c.description} ${c.count} products with specifications, photometric files and datasheets.`
+    ).trim(),
     alternates: { canonical: `/products/${c.group}/${c.slug}` },
     robots: productsRobots,
     openGraph: c.preview ? { images: [{ url: `${c.preview.url}?w=1200&h=630&fit=fill&bg=ffffff` }] } : undefined,
@@ -72,6 +78,18 @@ export default async function CategoryPage({ params }: Props) {
               filters={splittingFilters(products)}
               fallbackBlurb={firstSentence(c.description)}
             />
+            {c.architecturalAlternatives.length > 0 && (
+              <p className="arch-alt">
+                <b>Looking for a specification-grade version?</b> See the architectural range:{' '}
+                {c.architecturalAlternatives.map((a, i) => (
+                  <span key={a.url}>
+                    {i > 0 && ', '}
+                    <Link href={a.url}>{a.title}</Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
           </div>
         </div>
       </div>

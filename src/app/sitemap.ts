@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Product addresses are listed only once Products is shown in the menus.
   const productRoutes: MetadataRoute.Sitemap = !SHOW_PRODUCTS_IN_HEADER ? [] : [
-    ...['/products/indoor', '/products/outdoor'].map((path) => ({
+    ...[...new Set(categories.map((c) => c.group))].map((g) => `/products/${g}`).map((path) => ({
       url: `${siteConfig.url}${path}`,
         changeFrequency: 'weekly' as const,
       priority: 0.8,

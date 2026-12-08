@@ -41,7 +41,7 @@ export async function GET() {
     '## Pages',
     '',
     link('Home', '/'),
-    ...(SHOW_PRODUCTS_IN_HEADER ? [link('Products', '/products', 'full indoor and outdoor LED lighting range')] : []),
+    ...(SHOW_PRODUCTS_IN_HEADER ? [link('Products', '/products', 'architectural indoor and outdoor LED lighting, General Lighting, and Tortek by Clair wires and cables')] : []),
     link('Catalogues', '/catalogue', 'downloadable product catalogues and brochures'),
     link('Services', '/services', 'lighting design consultation, custom solutions, installation and technical support'),
     link('About', '/about', 'company background, mission, values and certifications'),
@@ -51,10 +51,16 @@ export async function GET() {
   ];
 
   if (SHOW_PRODUCTS_IN_HEADER && catalog.categories.length) {
-    for (const group of ['indoor', 'outdoor'] as const) {
-      const cats = catalog.categories.filter((c) => c.group === group).sort((a, b) => a.order - b.order);
+    const titles = {
+      indoor: 'Indoor lighting',
+      outdoor: 'Outdoor lighting',
+      'general-lighting': 'General Lighting',
+      'wires-and-cables': 'Wires & Cables (Tortek by Clair)',
+    } as const;
+    for (const group of ['indoor', 'outdoor', 'general-lighting', 'wires-and-cables'] as const) {
+      const cats = catalog.categories.filter((c) => c.group === group);
       if (!cats.length) continue;
-      lines.push('', `## ${group === 'indoor' ? 'Indoor' : 'Outdoor'} lighting`, '');
+      lines.push('', `## ${titles[group]}`, '');
       lines.push(...cats.map((c) => link(c.title, categoryPath(c), c.description?.split('. ')[0])));
     }
   }
