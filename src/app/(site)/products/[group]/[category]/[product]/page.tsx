@@ -61,7 +61,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title,
         description,
-        images: img && !img.url.startsWith('/') ? [{ url: `${img.url}?w=1200&h=630&fit=fill&bg=ffffff` }] : undefined,
+        images: img
+          ? [{ url: img.url.startsWith('/') ? `${siteConfig.url}${img.url}` : `${img.url}?w=1200&h=630&fit=fill&bg=ffffff` }]
+          : undefined,
       },
     };
   }

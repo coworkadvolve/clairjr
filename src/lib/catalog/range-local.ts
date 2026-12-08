@@ -1,15 +1,19 @@
 /**
- * Development only: preview the General Lighting and Wires & Cables pages before the Sanity import.
- * Set RANGE_FIXTURE_DIR to the client's package folder (clair-general-lighting-and-wires-package) and
- * link its files at public/dev-media/range. The live architectural products still come from Sanity.
- * Never set in production.
+ * General Lighting and Wires & Cables from the client's package, bundled with the site:
+ * data in content/range/data (products.json, categories.json from clair-general-lighting-and-wires-package),
+ * photos, catalogues, catalogue pages and datasheets in public/range, served from clairjg.com.
+ *
+ * Sanity always wins: once these products are imported into Sanity (scripts/import-to-sanity.mjs in the
+ * package), any category or product with the same slug is taken from Sanity and becomes editable in the Studio.
+ * After a full import, this folder and public/range can be deleted.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 import type { CatalogFile, CatalogImage, Group, Line, Product, ProductSummary, RangeCatalogue } from './types';
 
-const DIR = process.env.RANGE_FIXTURE_DIR;
+const DIR = path.join(process.cwd(), 'content/range');
+const PUBLIC = path.join(process.cwd(), 'public/range');
 
 interface FxTable {
   title?: string;
@@ -51,11 +55,11 @@ interface FxCategory {
   architecturalAlternatives: { title: string; url: string }[];
 }
 
-const media = (p: string) => `/dev-media/range/${p}`;
+const media = (p: string) => `/range/${p}`;
 const img = (p?: string | null): CatalogImage | null => (p ? { url: media(p) } : null);
 const file = (p?: string | null): CatalogFile | null => {
   if (!p) return null;
-  const abs = path.join(DIR as string, p);
+  const abs = path.join(PUBLIC, p);
   return {
     url: media(p),
     bytes: fs.existsSync(abs) ? fs.statSync(abs).size : null,
@@ -72,8 +76,8 @@ let cache: {
   full: Map<string, Product>;
 } | null = null;
 
-export function rangeFixture() {
-  if (!DIR || (process.env.NODE_ENV === 'production' && !process.env.RANGE_FIXTURE_ALLOW_BUILD)) return null;
+export function localRange() {
+  if (!fs.existsSync(path.join(DIR, 'data/products.json'))) return null;
   if (cache) return cache;
   const read = <T,>(f: string) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as T;
   const categories = read<FxCategory[]>('data/categories.json');
@@ -135,7 +139,7 @@ export function rangeFixture() {
 
   const pages = (g: string) =>
     fs
-      .readdirSync(path.join(DIR, 'catalogue-pages', g))
+      .readdirSync(path.join(PUBLIC, 'catalogue-pages', g))
       .filter((f) => f.endsWith('.jpg'))
       .sort()
       .map((f) => img(`catalogue-pages/${g}/${f}`) as CatalogImage);

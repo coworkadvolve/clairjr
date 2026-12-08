@@ -130,7 +130,7 @@ export function RangeProduct({ p, category, picked, more }: Props) {
                       <a className="btn alt" href={p.datasheet.url} target="_blank" rel="noopener">
                         View datasheet
                       </a>
-                      <a className="btn alt" href={sheetDownload}>
+                      <a className="btn alt" href={sheetDownload} download={datasheetName(p.name)}>
                         Download datasheet
                       </a>
                     </>
@@ -240,7 +240,7 @@ export function RangeProduct({ p, category, picked, more }: Props) {
                 <a className="btn" href={p.datasheet.url} target="_blank" rel="noopener">
                   View datasheet
                 </a>
-                <a className="btn alt" href={sheetDownload}>
+                <a className="btn alt" href={sheetDownload} download={datasheetName(p.name)}>
                   Download datasheet
                 </a>
               </div>

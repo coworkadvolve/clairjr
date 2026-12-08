@@ -6,7 +6,7 @@ import { sanityFetch } from '@/sanity/client';
 import { projectId } from '@/sanity/env';
 
 import { CATEGORIES_QUERY, PRODUCT_QUERY, RANGE_CATALOGUES_QUERY, SUMMARIES_QUERY } from './queries';
-import { rangeFixture } from './range-fixture';
+import { localRange } from './range-local';
 import { GROUPS } from './types';
 import type { CatalogImage, Category, CategoryRef, Group, Product, ProductSummary, RangeCatalogue } from './types';
 
@@ -174,11 +174,12 @@ export function getCatalog(): Promise<Catalog> {
         sanityFetch<ProductSummary[]>(SUMMARIES_QUERY),
         sanityFetch<RangeCatalogue[]>(RANGE_CATALOGUES_QUERY),
       ]);
-      const extra = rangeFixture();
+      // General Lighting and Wires & Cables bundled with the site; anything already in Sanity wins.
+      const extra = localRange();
       if (extra) {
-        cats = [...cats.filter((c) => !extra.categories.some((x) => x.slug === c.slug)), ...extra.categories];
-        products = [...products.filter((p) => !extra.products.some((x) => x.slug === p.slug)), ...extra.products];
-        catalogues = extra.catalogues;
+        cats = [...cats, ...extra.categories.filter((c) => !cats.some((x) => x.slug === c.slug))];
+        products = [...products, ...extra.products.filter((p) => !products.some((x) => x.slug === p.slug))];
+        catalogues = [...catalogues, ...extra.catalogues.filter((c) => !catalogues.some((x) => x.group === c.group))];
       }
       const valid = products
         .filter((p) => p.primary && p.primary.slug && GROUPS.includes(p.primary.group))
@@ -200,8 +201,7 @@ export function getProduct(slug: string): Promise<Product | null> {
           fixture = fixture ?? fixtureCatalog();
           return fixture.full.get(slug) ?? null;
         }
-        const fx = rangeFixture()?.full.get(slug);
-        const p = fx ?? (await sanityFetch<Product | null>(PRODUCT_QUERY, { slug }));
+        const p = (await sanityFetch<Product | null>(PRODUCT_QUERY, { slug })) ?? localRange()?.full.get(slug) ?? null;
         if (!p) return null;
         return {
           ...p,
